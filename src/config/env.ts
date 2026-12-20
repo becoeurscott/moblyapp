@@ -68,6 +68,18 @@ export const env = {
   },
 
   /**
+   * WhatsApp delivery for OTP via the self-hosted `wa-otp` sender.
+   * When set, it is tried before Twilio.
+   */
+  whatsapp: {
+    url: process.env.WHATSAPP_OTP_URL ?? '',
+    apiKey: process.env.WHATSAPP_OTP_API_KEY ?? '',
+    get configured(): boolean {
+      return Boolean(this.url && this.apiKey);
+    },
+  },
+
+  /**
    * Twilio (SMS delivery for OTP).
    *
    * `SMS_ALLOWED_COUNTRIES` is a comma-separated list of E.164 dial prefixes

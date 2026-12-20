@@ -1,6 +1,7 @@
 import { ApiError } from '../lib/http';
 import { env } from '../config/env';
 import { getTwilioClient, twilioConfigured } from './twilio-client';
+import { sendWhatsApp, whatsappConfigured } from './whatsapp';
 
 /**
  * SMS delivery via Twilio.
@@ -13,7 +14,7 @@ import { getTwilioClient, twilioConfigured } from './twilio-client';
  */
 
 export function smsConfigured(): boolean {
-  return twilioConfigured();
+  return whatsappConfigured() || twilioConfigured();
 }
 
 /**
@@ -82,6 +83,25 @@ export async function sendSms(to: string, body: string): Promise<SmsResult> {
       'Envoi de SMS non disponible vers ce pays pour le moment',
       'FORBIDDEN'
     );
+  }
+
+  // WhatsApp first when the self-hosted sender is set up; Twilio (if any) is
+  // the fallback for numbers without WhatsApp or when the sender is down.
+  if (whatsappConfigured()) {
+    const wa = await sendWhatsApp(to, body);
+    if (wa.ok) {
+      console.info('[sms] sent via WhatsApp', { to: maskPhone(to) });
+      return { delivered: true, sid: wa.id };
+    }
+    if (!twilioConfigured()) {
+      if (wa.reason === 'not_on_whatsapp') {
+        throw phoneFieldError('Ce numéro n’a pas de compte WhatsApp');
+      }
+      if (wa.reason === 'rate_limited') {
+        throw new ApiError(429, 'Trop de codes envoyés. Réessayez plus tard.', 'RATE_LIMITED');
+      }
+      throw new ApiError(503, 'Service WhatsApp indisponible. Réessayez.', 'INTERNAL');
+    }
   }
 
   const c = getTwilioClient();

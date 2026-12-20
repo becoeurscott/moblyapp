@@ -173,7 +173,7 @@ export async function createOtp(
   // *also* echoed back for the simulator to prefill.
   if (smsConfigured()) {
     try {
-      await sendSms(phone, `Votre code Mobly est ${code}. Il expire dans 5 minutes.`);
+      await sendSms(phone, `Votre code Mobly est ${code}. Il expire dans 5 minutes. Ne le partagez avec personne.`);
     } catch (err) {
       // Delivery failed, so this code never reached the user. Retire it
       // immediately so a retry does not hit the resend cooldown or verify a

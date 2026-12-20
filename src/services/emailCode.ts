@@ -26,12 +26,12 @@ const DAILY_CAP = 12;
 
 const COPY: Record<EmailCodePurpose, { subject: string; heading: string; intro: string }> = {
   verify: {
-    subject: 'Votre code de confirmation Mobly',
+    subject: '{code} est votre code de confirmation Mobly',
     heading: 'Confirmez votre adresse e-mail',
     intro: 'Saisissez ce code dans l’application Mobly pour confirmer votre adresse e-mail.',
   },
   reset: {
-    subject: 'Réinitialisation de votre mot de passe Mobly',
+    subject: '{code} est votre code de réinitialisation Mobly',
     heading: 'Réinitialiser votre mot de passe',
     intro: 'Saisissez ce code dans l’application Mobly pour choisir un nouveau mot de passe.',
   },
@@ -108,7 +108,7 @@ export async function sendEmailCode(
   if (emailConfigured()) {
     const copy = COPY[purpose];
     try {
-      await sendEmail(email, copy.subject, codeEmailHtml(copy.heading, copy.intro, code, TTL_MINUTES));
+      await sendEmail(email, copy.subject.replace('{code}', code), codeEmailHtml(copy.heading, copy.intro, code, TTL_MINUTES));
     } catch (err) {
       // Never delivered: drop the row so the retry isn't blocked by the
       // cooldown and doesn't count against the user's caps.

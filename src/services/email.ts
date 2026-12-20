@@ -67,5 +67,7 @@ export function codeEmailHtml(heading: string, intro: string, code: string, ttlM
 <p style="font-size:14px;line-height:1.5;color:#55586a;margin:0 0 20px">${esc(intro)}</p>
 <div style="font-size:32px;font-weight:700;letter-spacing:8px;text-align:center;background:#f0f2ff;border-radius:12px;padding:16px 0;color:#1c1d26">${esc(code)}</div>
 <p style="font-size:12.5px;line-height:1.5;color:#9a9dac;margin:20px 0 0">Ce code expire dans ${ttlMinutes} minutes. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : votre compte reste protégé.</p>
-</div></body></html>`;
+</div>
+<p style="max-width:440px;margin:16px auto 0;font-size:11.5px;line-height:1.5;color:#9a9dac;text-align:center">Mobly est un service d’Ebenezer Dream Studio LLC · <a href="mailto:contact@ebenezerdreamstudio.com" style="color:#9a9dac">contact@ebenezerdreamstudio.com</a></p>
+</body></html>`;
 }

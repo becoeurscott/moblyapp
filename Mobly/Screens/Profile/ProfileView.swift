@@ -74,12 +74,15 @@ struct ProfileView: View {
             ? MenuItem(label: "Recherches enregistrées", icon: "magnifyingglass", iconBg: 0xEEF0FE, iconColor: 0x3A4FF0, route: .savedSearches)
             : nil,
     ].compactMap { $0 } }
-    private let support: [MenuItem] = [
+    private var support: [MenuItem] { [
         MenuItem(label: "Centre d'aide", icon: "questionmark.circle", iconBg: 0xEEF0FE, iconColor: 0x3A4FF0, route: .help),
         MenuItem(label: "Confidentialité & sécurité", icon: "lock.shield", iconBg: 0xEEF0FE, iconColor: 0x3A4FF0, route: .privacy),
         MenuItem(label: "À propos de Mobly", icon: "info.circle", iconBg: 0xEEF0FE, iconColor: 0x3A4FF0, route: .about),
-        MenuItem(label: "Déconnexion", icon: "rectangle.portrait.and.arrow.right", iconBg: 0xFDEDED, iconColor: 0xE5484D, chevron: false, danger: true),
-    ]
+        // A guest has nothing to sign out of: offer the way in instead.
+        auth.isSignedIn
+            ? MenuItem(label: "Déconnexion", icon: "rectangle.portrait.and.arrow.right", iconBg: 0xFDEDED, iconColor: 0xE5484D, chevron: false, danger: true)
+            : MenuItem(label: "Se connecter", icon: "person.crop.circle", iconBg: 0xEEF0FE, iconColor: 0x3A4FF0, chevron: false),
+    ] }
 
     var body: some View {
         ZStack {
@@ -505,6 +508,8 @@ struct ProfileView: View {
 
     private func handleTap(_ item: MenuItem) {
         if item.label == "Mes préférés" { onOpenFavorites() }
+        // Guest: back to Welcome, where they can sign in or sign up.
+        if item.label == "Se connecter" { onLogout() }
         // Never sign out on the raw tap — always confirm first.
         if item.label == "Déconnexion" {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()

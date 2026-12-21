@@ -3,6 +3,8 @@ import SwiftUI
 struct WelcomeView: View {
     var onSignUp: () -> Void = {}
     var onSignIn: () -> Void = {}
+    /// Browse as a guest (App Review guideline 5.1.1(v)).
+    var onBrowse: () -> Void = {}
     /// False while the splash wordmark is still flying into place.
     var showWordmark: Bool = true
 
@@ -70,7 +72,7 @@ struct WelcomeView: View {
                     .offset(y: chipsIn ? 0 : 14)
 
                 // ---- Floating rounded card (reference cue) ----
-                WelcomeCard(onSignUp: onSignUp, onSignIn: onSignIn)
+                WelcomeCard(onSignUp: onSignUp, onSignIn: onSignIn, onBrowse: onBrowse)
                     .padding(.horizontal, 14)
                     .padding(.bottom, -8)
                     .opacity(cardIn ? 1 : 0)
@@ -129,6 +131,7 @@ private struct WelcomeCard: View {
     @ObservedObject private var config = RemoteConfigStore.shared
     var onSignUp: () -> Void
     var onSignIn: () -> Void
+    var onBrowse: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -154,6 +157,16 @@ private struct WelcomeCard: View {
                 }
                 PillButton(title: "J'ai déjà un compte", style: .outline,
                            trailingIcon: nil, height: 52, action: onSignIn)
+                // Deliberately low-key: a small grey text link, not a third pill.
+                Button(action: onBrowse) {
+                    Text("Explorer sans compte")
+                        .font(.moblyBody(12.5))
+                        .foregroundStyle(Color(hex: 0x9A9DAC))
+                        .padding(.vertical, 6)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Parcourir les annonces sans créer de compte")
             }
             .padding(.top, 18)
         }

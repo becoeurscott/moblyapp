@@ -209,6 +209,9 @@ struct RootView: View {
                     onSignIn: {
                         withAnimation(Motion.standard) { route = .connexion }
                     },
+                    onBrowse: {
+                        withAnimation(Motion.standard) { route = .placeholder }
+                    },
                     showWordmark: !wordmarkFlying
                 )
                 .transition(.moblyScreen)
